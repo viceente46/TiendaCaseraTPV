@@ -1,0 +1,47 @@
+{
+  "name": "tienda-casera-tpv",
+  "productName": "TPV Tienda Casera",
+  "version": "1.0.0",
+  "description": "TPV táctil para tienda de comidas caseras: venta por peso (precio del kilo), tickets o facturas a elegir y cierre de caja sencillo.",
+  "main": "main.js",
+  "author": "viceente46",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": { "type": "git", "url": "https://github.com/viceente46/TiendaCaseraTPV.git" },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "postinstall": "electron-builder install-app-deps",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.0.0",
+    "electron-updater": "^6.6.0"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "es.viceente46.tiendacasera",
+    "productName": "TPV Tienda Casera",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "src/**", "renderer/**", "assets/**", "build/icon.png", "package.json"],
+    "publish": [{ "provider": "github", "owner": "viceente46", "repo": "TiendaCaseraTPV" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TPV Tienda Casera",
+      "artifactName": "TPV-Tienda-Casera-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false,
+      "language": "3082"
+    }
+  }
+}
