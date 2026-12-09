@@ -14,7 +14,8 @@ Funciona **sin internet**, sin cuotas, y los datos se quedan en el propio ordena
 | **Cierre** | Lo vendido (efectivo, tarjeta, nº de tickets), el dinero con el que se empezó, cuánto hay ahora en el cajón → **"✔ La caja cuadra"** o **"Faltan / Sobran X €"**. Botón opcional para **contar billetes y monedas**. Imprime el resumen. |
 | **Clientes** | Sólo para hacer facturas (nombre y NIF/CIF). |
 | **Productos** | Alta y edición: a peso (precio del kilo) o por unidad, IVA de cada uno. |
-| **Ajustes** | Datos de la tienda, impresora, preguntar/imprimir siempre/nunca el ticket, abrir al encender el ordenador, copias de seguridad y mantenimiento. |
+| **Cajón** | Se abre solo al cobrar en efectivo (o siempre, o nunca: se elige en Ajustes). Botón **💰 Abrir cajón** en la barra lateral para dar cambio. |
+| **Ajustes** | Datos de la tienda, impresora, cajón, preguntar/imprimir siempre/nunca el ticket, abrir al encender el ordenador, copias de seguridad y mantenimiento. |
 
 ## Pensado para no fallar en pleno servicio
 
@@ -37,6 +38,8 @@ Funciona **sin internet**, sin cuotas, y los datos se quedan en el propio ordena
 4. Recomendado: en *Copias de seguridad → Elegir carpeta*, un pendrive que se quede puesto o la carpeta de OneDrive.
 
 La impresora térmica (80 o 58 mm) se instala en Windows con su driver normal y se elige por su nombre.
+
+**Cajón portamonedas:** se enchufa a la impresora (clavija RJ11/RJ12 marcada «DK» o «Drawer»), no al ordenador. En **Ajustes → Cajón portamonedas** pulsa **Probar cajón**; si no se abre, cambia a «Segundo conector (pin 5)». El programa manda a la impresora el comando ESC/POS de apertura en modo RAW, así que no hay que activar nada en el driver. Si el cajón falla, la venta se guarda igual y sale un aviso.
 
 ## Arreglar fallos y sacar versiones nuevas
 

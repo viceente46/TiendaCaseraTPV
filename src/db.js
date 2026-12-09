@@ -120,6 +120,8 @@ const DEFAULT_SETTINGS = {
   ticket_width_mm: '80',
   ticket_mode: 'preguntar',      // preguntar | siempre | nunca
   default_float_cents: '5000',   // dinero que se deja en el cajón para empezar
+  drawer_mode: 'efectivo',       // abrir el cajón al cobrar: efectivo | siempre | nunca
+  drawer_pin: '2',               // conector del cajón en la impresora: 2 (el habitual) | 5
   fullscreen_start: '1',
   open_at_login: '0',
   auto_update: '1',

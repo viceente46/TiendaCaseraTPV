@@ -326,6 +326,8 @@ async function finishSale(method, cashGiven) {
       : { name: l.name, mode: l.mode, qty: l.qty, unit_price_cents: l.unit_price_cents, vat_rate: l.vat_rate }));
     const sale = await safe(() => tpvApi.store('createSale', { items, payment_method: method, cash_given_cents: cashGiven }));
     if (!sale) return;
+    // El cajón se abre en segundo plano: si falla se avisa, pero la venta ya está guardada.
+    tpvApi.drawerAfterSale(method).catch((e) => toast(e.message, 'err'));
     clearTimeout(draftTimer);
     S.cart = []; paintCart();
     afterSale(sale);
@@ -727,6 +729,10 @@ async function viewSettings() {
     ${sel('ticket_mode', 'Al cobrar', [['preguntar', 'Preguntar si quiere ticket'], ['siempre', 'Imprimir siempre'], ['nunca', 'No imprimir (sólo si lo pido)']])}
     <label class="f">Dinero que se deja para empezar (€)<input id="s_float" inputmode="decimal" value="${inputEur(Number(st.default_float_cents || 0))}"></label>
   </div><div class="row"><button class="btn" data-act="test-print">🖨 Probar impresora</button><span class="muted">Las facturas se guardan en PDF en Documentos\\TiendaCasera\\Facturas</span></div></div>
+  <div class="card"><h2>Cajón portamonedas</h2><div class="form-grid">
+    ${sel('drawer_mode', 'Abrir el cajón al cobrar', [['efectivo', 'Sólo si pagan en efectivo'], ['siempre', 'Siempre (también con tarjeta)'], ['nunca', 'Nunca (sólo con el botón)']])}
+    ${sel('drawer_pin', 'Conector del cajón', [['2', 'Normal (pin 2)'], ['5', 'Segundo conector (pin 5)']])}
+  </div><div class="row"><button class="btn" data-act="test-drawer">💰 Probar cajón</button><span class="muted">El cajón va enchufado a la impresora de tickets (clavija «DK»). Si no se abre, prueba el otro conector.</span></div></div>
   <div class="card"><h2>Ordenador</h2><div class="form-grid">
     ${sel('fullscreen_start', 'Al abrir el programa', [['1', 'Pantalla completa'], ['0', 'Ventana normal']])}
     ${sel('open_at_login', 'Abrir al encender el ordenador', [['1', 'Sí'], ['0', 'No']])}
@@ -810,6 +816,8 @@ const A = {
 
   'save-settings': () => saveSettings(),
   'test-print': () => safe(async () => { await saveSettings(true); await tpvApi.printTest(); toast('Prueba enviada a la impresora', 'ok'); }),
+  'test-drawer': () => safe(async () => { await saveSettings(true); await tpvApi.openDrawer(); toast('Orden enviada: el cajón debería abrirse', 'ok'); }),
+  'open-drawer': () => safe(async () => { await tpvApi.openDrawer(); toast('Cajón abierto', 'ok'); }),
   'backup': () => safe(async () => { await tpvApi.backupNow(); toast('Copia de seguridad hecha', 'ok'); viewSettings(); }),
   'open-backups': () => safe(() => tpvApi.openBackupFolder()),
   'open-logs': () => safe(() => tpvApi.openLogFolder()),

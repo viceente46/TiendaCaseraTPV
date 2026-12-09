@@ -12,6 +12,7 @@ const fs = require('fs');
 const { openDb, migrate } = require('./src/db');
 const { createStore } = require('./src/store');
 const receipts = require('./src/receipts');
+const drawer = require('./src/drawer');
 
 const APP_DIR_NAME = 'TiendaCasera';
 let win = null;
@@ -223,6 +224,20 @@ function registerIpc() {
     const c = store.getClosure(closureId);
     if (!c) throw new Error('El cierre no existe');
     return printRoll(receipts.closureHtml(c, st), st);
+  }));
+
+  // Cajón portamonedas: a mano (botón "Abrir cajón" y "Probar cajón") o tras cobrar según Ajustes.
+  ipcMain.handle('drawer:open', wrap('drawer:open', async () => {
+    const st = store.getSettings();
+    await drawer.openDrawer(st.ticket_printer, st.drawer_pin);
+    log('INFO', 'Cajón abierto a mano');
+    return true;
+  }));
+  ipcMain.handle('drawer:after-sale', wrap('drawer:after-sale', async (paymentMethod) => {
+    const st = store.getSettings();
+    if (!drawer.shouldOpenAfterSale(st.drawer_mode, paymentMethod)) return false;
+    await drawer.openDrawer(st.ticket_printer, st.drawer_pin);
+    return true;
   }));
 
   ipcMain.handle('invoice:pdf', wrap('invoice:pdf', async (saleId, { open = true } = {}) => {

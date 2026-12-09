@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('api', {
   printTicket: (saleId) => call('print:ticket', saleId),
   printTest: () => call('print:test'),
   printClosure: (closureId) => call('print:closure', closureId),
+  openDrawer: () => call('drawer:open'),
+  drawerAfterSale: (paymentMethod) => call('drawer:after-sale', paymentMethod),
   invoicePdf: (saleId, opts) => call('invoice:pdf', saleId, opts),
   backupNow: () => call('backup:now'),
   openBackupFolder: () => call('backup:open-folder'),
