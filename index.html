@@ -209,12 +209,24 @@ function fresh(){
       printMode:'rawbt',width:'48',chars:'cp858',ticket:'preguntar',drawer:'efectivo',pin:'2'}};
 }
 const KEY='viceman-tpv-v1';
-let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||S.v!==2)S=fresh();
-S.set=Object.assign(fresh().set,S.set);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar en la tablet: '+e.message,true)}}
-save();
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+/* Los datos se guardan en IndexedDB (sin el límite de ~5 MB de localStorage). */
+let S=fresh();
+const DB={db:null,
+  open(){return new Promise(res=>{try{const r=indexedDB.open('viceman-tpv',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{DB.db=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})},
+  get(k){return new Promise(res=>{try{const q=DB.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
+  put(k,v){return new Promise((res,rej)=>{try{const t=DB.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}catch(e){rej(e)}})}};
+function save(){
+  if(DB.db){DB.put('state',S).catch(e=>toast('No se pudo guardar en la tablet: '+((e&&e.message)||e),true));return}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar en la tablet: '+e.message,true)}
+}
+async function loadState(){
+  const ok=await DB.open();let d=ok?await DB.get('state'):null,fromLS=false;
+  if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null');fromLS=!!d}catch(e){d=null}}
+  if(!d||d.v!==2)d=fresh();
+  d.set=Object.assign(fresh().set,d.set);S=d;
+  if(ok){try{await DB.put('state',S);if(fromLS)localStorage.removeItem(KEY)}catch(e){toast('No se pudo guardar en la tablet',true)}}else save();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
 
 let view='vender',cat=S.cats[0],q='',lines=[];
 const TABS=[['vender','Vender'],['ventas','Ventas'],['caja','Caja'],['productos','Productos'],['clientes','Clientes'],['ajustes','Ajustes']];
@@ -514,7 +526,7 @@ document.addEventListener('click',e=>{
   if('close' in d){close();return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-renderAll();
+loadState().then(()=>{cat=S.cats[0];renderAll()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
