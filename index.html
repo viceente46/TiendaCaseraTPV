@@ -72,9 +72,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .bar .tk small{font-size:14px;color:var(--mut)}
 .bar .tk strong{font-size:30px;font-weight:800}
 .bar .cta{width:auto}
-.scrim{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;align-items:center;justify-content:center;z-index:10}
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;background:rgb(0 0 0/.5);display:none;align-items:center;justify-content:center;z-index:10}
 .scrim.on{display:flex}
-.sheet{background:var(--bg);width:min(100%,480px);border-radius:20px;max-height:94vh;overflow-y:auto;padding-bottom:16px}
+.sheet{background:var(--bg);width:100%;max-width:480px;border-radius:20px;max-height:94vh;overflow-y:auto;padding-bottom:16px}
 .sub{padding:0 16px;color:var(--mut);margin:0 0 8px}
 .disp{margin:10px 16px;background:var(--card);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .disp .g{font-size:42px;font-weight:800;letter-spacing:-.02em}
@@ -121,11 +121,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
 .fg{background:var(--card);border-radius:14px;padding:14px}
 .fg small{display:block;color:var(--mut);font-size:14px}
-.fg strong{font-size:clamp(26px,5vw,36px);font-weight:800;letter-spacing:-.02em}
+.fg strong{font-size:32px;font-weight:800;letter-spacing:-.02em}
 .form{display:grid;gap:12px;padding:0 16px 12px}
 .fld{display:grid;gap:6px;font-weight:700}
 .fld small{font-weight:400;color:var(--mut)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .card{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:12px}
 .card h3{margin:0;font-size:19px}
 .dif{font-size:19px;font-weight:700}
@@ -170,10 +170,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=c=>(c/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const kg=g=>(g/1000).toLocaleString('es-ES',{minimumFractionDigits:3})+' kg';
-const cents=v=>{let s=String(v??'').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return Math.round((parseFloat(s)||0)*100)};
+const cents=v=>{let s=String(v==null?'':v).trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return Math.round((parseFloat(s)||0)*100)};
 const cin=c=>c?(c/100).toFixed(2).replace('.',','):'';
 const hm=d=>new Date(d).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
 const dt=d=>new Date(d).toLocaleDateString('es-ES');
@@ -380,7 +380,7 @@ function summary(ss){
   return {ef:sum('efectivo'),tj:sum('tarjeta'),n:ok.length,an:ss.length-ok.length,bk:vatBk(all),top:Object.values(rk).sort((a,b)=>b.t-a.t).slice(0,5)};
 }
 function renderCaja(){
-  const m=summary(openSales()),max=m.top[0]?.t||1;
+  const m=summary(openSales()),max=(m.top[0]?m.top[0].t:1);
   $('caja').innerHTML=`<h2 class="h">Caja</h2><div class="figs">
   <div class="fg"><small>Total</small><strong class="num">${eur(m.ef+m.tj)}</strong></div><div class="fg"><small>Efectivo</small><strong class="num">${eur(m.ef)}</strong></div>
   <div class="fg"><small>Tarjeta</small><strong class="num">${eur(m.tj)}</strong></div><div class="fg"><small>Tickets${m.an?' · '+m.an+' anulados':''}</small><strong class="num">${m.n}</strong></div></div>

@@ -15,7 +15,7 @@
     const o = Object.assign({ width: 48, plain: false }, opts || {});
     const out = [];
     const enc = (s) => {
-      for (const ch of String(s ?? '')) {
+      for (const ch of String(s == null ? '' : s)) {
         const c = ch.charCodeAt(0);
         if (c >= 32 && c < 127) out.push(c);
         else if (!o.plain && CP858[ch] != null) out.push(CP858[ch]);
