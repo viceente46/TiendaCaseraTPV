@@ -69,12 +69,19 @@ function msg(t,d){open(`<h2>${esc(t)}</h2>${d?`<p class="sub">${d}</p>`:''}<div 
 function confirmBox(t,d,yes,fn){open(`<h2>${esc(t)}</h2><p class="sub">${d}</p><div class="acts" style="margin-top:8px"><button class="ghost" data-close>Cancelar</button><button class="cta" data-yes>${esc(yes)}</button></div>`);$('sheet').querySelector('[data-yes]').onclick=()=>{close();fn()}}
 
 /* ---------- Impresora y cajón ---------- */
+/* App Android propia: expone window.TPVNative para imprimir directo por serie, USB o red. */
+const NATIVE=typeof window.TPVNative!=='undefined'&&window.TPVNative;
+function isRaw(){return S.set.printMode==='rawbt'||(S.set.printMode==='app'&&NATIVE)}
 function sendRaw(bytes){
-  if(S.set.printMode!=='rawbt')return false;
+  if(!isRaw())return false;
+  if(S.set.printMode==='app'){
+    try{const r=String(NATIVE.print(ESCPOS.toBase64(bytes)));if(r==='ok')return true;toast('Impresora: '+r,true);return false}
+    catch(e){toast('No se pudo enviar a la impresora: '+e.message,true);return false}
+  }
   try{location.href=ESCPOS.rawbtUrl(bytes);return true}catch(e){toast('No se pudo enviar a la impresora: '+e.message,true);return false}
 }
 function openDrawer(manual){
-  if(S.set.printMode!=='rawbt'){if(manual)msg('Cajón','Para abrir el cajón desde aquí, en Ajustes elige la impresora «RawBT».');return}
+  if(!isRaw()){if(manual)msg('Cajón','Para abrir el cajón desde aquí, en Ajustes elige la impresora del terminal o «RawBT».');return}
   const b=ESCPOS.Builder({plain:S.set.chars==='plain'}).init().drawer(S.set.pin);sendRaw(b.bytes);
 }
 function escposTicket(s,{kick}={}){
@@ -111,7 +118,7 @@ function browserPrint(html){
   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('No se pudo imprimir: '+e.message,true)}},100);
 }
 function printSale(s,opts={}){
-  if(S.set.printMode==='rawbt')return sendRaw(escposTicket(s,opts));
+  if(isRaw())return sendRaw(escposTicket(s,opts));
   if(S.set.printMode==='navegador'){browserPrint(paper(s));return true}
   return false;
 }
@@ -278,13 +285,13 @@ function renderAjustes(){
   <div class="card"><h3>Datos del negocio (salen en tickets y facturas)</h3><div class="cols">${F.map(([k,t])=>`<label class="fld" for="s_${k}">${t}<input id="s_${k}" value="${esc(st[k])}"></label>`).join('')}</div>
   <label class="fld" for="s_footer">Pie del ticket<input id="s_footer" value="${esc(st.footer)}"></label></div>
   <div class="card"><h3>Impresora y cajón</h3><div class="cols">
-  ${sel('printMode','Impresora',[['rawbt','Térmica con la app RawBT (recomendado)'],['navegador','Impresión de Android'],['ninguna','Sin impresora']])}
+  ${sel('printMode','Impresora',(NATIVE?[['app','Impresora del terminal (app Viceman)']]:[]).concat([['rawbt','Térmica con la app RawBT'],['navegador','Impresión de Android'],['ninguna','Sin impresora']]))}
   ${sel('width','Ancho del papel',[['48','80 mm'],['32','58 mm']])}
   ${sel('ticket','Al cobrar',[['preguntar','Preguntar si quiere ticket'],['siempre','Imprimir siempre'],['nunca','No imprimir']])}
   ${sel('drawer','Abrir el cajón',[['efectivo','Al cobrar en efectivo'],['siempre','Siempre al cobrar'],['nunca','Sólo con el botón']])}
   ${sel('pin','Conector del cajón',[['2','Normal (pin 2)'],['5','Segundo (pin 5)']])}
   ${sel('chars','Acentos y €',[['cp858','Con acentos (normal)'],['plain','Sin acentos (si salen símbolos raros)']])}
-  </div><div class="acts" style="padding:0"><button type="button" class="ghost" data-testprint>Probar impresora</button><button type="button" class="ghost" data-testdrawer>Probar cajón</button></div></div>
+  </div><div class="acts" style="padding:0"><button type="button" class="ghost" data-testprint>Probar impresora</button><button type="button" class="ghost" data-testdrawer>Probar cajón</button>${NATIVE?'<button type="button" class="ghost" data-nativediag>Buscar impresora</button>':''}</div></div>
   <div class="acts" style="padding:0"><button class="cta" style="max-width:300px">Guardar ajustes</button></div></form>
   <div class="card"><h3>Copia de seguridad</h3><p class="sub" style="padding:0">Los datos se guardan en esta tablet. Haz una copia cada semana y guárdala en el correo o en Drive. Última copia: <b>${lb}</b>.</p>
   <div class="acts" style="padding:0"><button class="ghost" data-export>Descargar copia</button><button class="ghost" data-import>Recuperar una copia…</button></div></div>
@@ -293,6 +300,9 @@ function renderAjustes(){
 }
 function saveFormSettings(){const f=$('sf');if(!f)return;['printMode','width','ticket','drawer','pin','chars'].forEach(k=>{const el=$('s_'+k);if(el)S.set[k]=el.value});save()}
 function exportBackup(){
+  if(NATIVE&&NATIVE.saveFile){const d=new Date(),name=`tpv-viceman-copia-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    const r=String(NATIVE.saveFile(name,JSON.stringify(S)));if(r.indexOf('ok')!==0){toast('No se pudo guardar la copia: '+r,true);return}
+    S.lastBackup=Date.now();save();renderAjustes();toast('Copia guardada: '+r.slice(3));return}
   const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');
   const d=new Date();a.href=URL.createObjectURL(blob);a.download=`tpv-viceman-copia-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
@@ -342,7 +352,7 @@ document.addEventListener('click',e=>{
       const c={n:++S.cnt.closure,at:Date.now(),count:m.n,an:m.an,ef:m.ef,tj:m.tj,fondo:S.fondo,counted,dif:counted-(S.fondo+m.ef),bk:m.bk};
       S.closures.push(c);openSales().forEach(s=>s.closure=c.n);save();renderVentas();renderCaja();closureSheet(c)});return}
   if(d.clo){closureSheet(S.closures.find(c=>c.n===+d.clo));return}
-  if(d.printclo){const c=S.closures.find(x=>x.n===+d.printclo);if(S.set.printMode==='rawbt')sendRaw(escposClosure(c));else if(S.set.printMode==='navegador')browserPrint($('sheet').querySelector('.paper').outerHTML);return}
+  if(d.printclo){const c=S.closures.find(x=>x.n===+d.printclo);if(isRaw())sendRaw(escposClosure(c));else if(S.set.printMode==='navegador')browserPrint($('sheet').querySelector('.paper').outerHTML);return}
   if(d.editp!==undefined){prodSheet(+d.editp);return}
   if(d.togp){const p=S.products.find(x=>x.id===+d.togp);p.on=!p.on;p.check=false;save();close();renderProductos();renderGrid();return}
   if(d.rencat){const old=d.rencat;open(`<h2>Renombrar categoría</h2><form class="form" id="rf"><label class="fld" for="rn">Nombre<input id="rn" value="${esc(old)}"></label><div class="acts" style="padding:0"><button type="button" class="ghost" data-close>Cancelar</button><button class="cta">Guardar</button></div></form>`);
@@ -350,12 +360,13 @@ document.addEventListener('click',e=>{
   if(d.editc!==undefined){custSheet(+d.editc);return}
   if('testprint' in d){saveFormSettings();const s={n:0,at:Date.now(),lines:[{name:'Prueba de impresión',price:100,vat:10,q:1,amt:100}],total:100,pm:'efectivo',given:0,status:'ok'};if(!printSale(s))msg('Sin impresora','Elige una impresora arriba.');return}
   if('testdrawer' in d){saveFormSettings();openDrawer(true);return}
+  if('nativediag' in d){if(NATIVE)NATIVE.openDiag();return}
   if('export' in d){exportBackup();return}
   if('import' in d){$('importfile').click();return}
   if('reset' in d){confirmBox('¿Borrar todo?','Se borran ventas, cierres, clientes y cambios de productos de esta tablet. Haz antes una copia de seguridad.','Borrar todo',()=>{S=fresh();lines=[];cat=S.cats[0];save();renderAll()});return}
   if('close' in d){close();return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-loadState().then(()=>{cat=S.cats[0];renderAll()});
+loadState().then(()=>{if(NATIVE&&!S.set.appSet){S.set.appSet=true;S.set.printMode='app';save()}cat=S.cats[0];renderAll()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

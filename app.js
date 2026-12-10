@@ -221,9 +221,25 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     function msg(t, d) { open("<h2>".concat(esc_1(t), "</h2>").concat(d ? "<p class=\"sub\">".concat(d, "</p>") : '', "<div class=\"acts\" style=\"margin-top:8px\"><button class=\"cta\" data-close>Vale</button></div>")); }
     function confirmBox(t, d, yes, fn) { open("<h2>".concat(esc_1(t), "</h2><p class=\"sub\">").concat(d, "</p><div class=\"acts\" style=\"margin-top:8px\"><button class=\"ghost\" data-close>Cancelar</button><button class=\"cta\" data-yes>").concat(esc_1(yes), "</button></div>")); $_1('sheet').querySelector('[data-yes]').onclick = function () { close(); fn(); }; }
     /* ---------- Impresora y cajón ---------- */
+    /* App Android propia: expone window.TPVNative para imprimir directo por serie, USB o red. */
+    var NATIVE_1 = typeof window.TPVNative !== 'undefined' && window.TPVNative;
+    function isRaw() { return S_1.set.printMode === 'rawbt' || (S_1.set.printMode === 'app' && NATIVE_1); }
     function sendRaw(bytes) {
-        if (S_1.set.printMode !== 'rawbt')
+        if (!isRaw())
             return false;
+        if (S_1.set.printMode === 'app') {
+            try {
+                var r = String(NATIVE_1.print(ESCPOS.toBase64(bytes)));
+                if (r === 'ok')
+                    return true;
+                toast('Impresora: ' + r, true);
+                return false;
+            }
+            catch (e) {
+                toast('No se pudo enviar a la impresora: ' + e.message, true);
+                return false;
+            }
+        }
         try {
             location.href = ESCPOS.rawbtUrl(bytes);
             return true;
@@ -234,9 +250,9 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
         }
     }
     function openDrawer(manual) {
-        if (S_1.set.printMode !== 'rawbt') {
+        if (!isRaw()) {
             if (manual)
-                msg('Cajón', 'Para abrir el cajón desde aquí, en Ajustes elige la impresora «RawBT».');
+                msg('Cajón', 'Para abrir el cajón desde aquí, en Ajustes elige la impresora del terminal o «RawBT».');
             return;
         }
         var b = ESCPOS.Builder({ plain: S_1.set.chars === 'plain' }).init().drawer(S_1.set.pin);
@@ -306,7 +322,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     }
     function printSale(s, opts) {
         if (opts === void 0) { opts = {}; }
-        if (S_1.set.printMode === 'rawbt')
+        if (isRaw())
             return sendRaw(escposTicket(s, opts));
         if (S_1.set.printMode === 'navegador') {
             browserPrint(paper(s));
@@ -535,7 +551,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
         $_1('ajustes').innerHTML = "<h2 class=\"h\">Ajustes</h2><form class=\"form\" id=\"sf\" style=\"padding:0\">\n  <div class=\"card\"><h3>Datos del negocio (salen en tickets y facturas)</h3><div class=\"cols\">".concat(F.map(function (_a) {
             var _b = __read(_a, 2), k = _b[0], t = _b[1];
             return "<label class=\"fld\" for=\"s_".concat(k, "\">").concat(t, "<input id=\"s_").concat(k, "\" value=\"").concat(esc_1(st[k]), "\"></label>");
-        }).join(''), "</div>\n  <label class=\"fld\" for=\"s_footer\">Pie del ticket<input id=\"s_footer\" value=\"").concat(esc_1(st.footer), "\"></label></div>\n  <div class=\"card\"><h3>Impresora y caj\u00F3n</h3><div class=\"cols\">\n  ").concat(sel('printMode', 'Impresora', [['rawbt', 'Térmica con la app RawBT (recomendado)'], ['navegador', 'Impresión de Android'], ['ninguna', 'Sin impresora']]), "\n  ").concat(sel('width', 'Ancho del papel', [['48', '80 mm'], ['32', '58 mm']]), "\n  ").concat(sel('ticket', 'Al cobrar', [['preguntar', 'Preguntar si quiere ticket'], ['siempre', 'Imprimir siempre'], ['nunca', 'No imprimir']]), "\n  ").concat(sel('drawer', 'Abrir el cajón', [['efectivo', 'Al cobrar en efectivo'], ['siempre', 'Siempre al cobrar'], ['nunca', 'Sólo con el botón']]), "\n  ").concat(sel('pin', 'Conector del cajón', [['2', 'Normal (pin 2)'], ['5', 'Segundo (pin 5)']]), "\n  ").concat(sel('chars', 'Acentos y €', [['cp858', 'Con acentos (normal)'], ['plain', 'Sin acentos (si salen símbolos raros)']]), "\n  </div><div class=\"acts\" style=\"padding:0\"><button type=\"button\" class=\"ghost\" data-testprint>Probar impresora</button><button type=\"button\" class=\"ghost\" data-testdrawer>Probar caj\u00F3n</button></div></div>\n  <div class=\"acts\" style=\"padding:0\"><button class=\"cta\" style=\"max-width:300px\">Guardar ajustes</button></div></form>\n  <div class=\"card\"><h3>Copia de seguridad</h3><p class=\"sub\" style=\"padding:0\">Los datos se guardan en esta tablet. Haz una copia cada semana y gu\u00E1rdala en el correo o en Drive. \u00DAltima copia: <b>").concat(lb, "</b>.</p>\n  <div class=\"acts\" style=\"padding:0\"><button class=\"ghost\" data-export>Descargar copia</button><button class=\"ghost\" data-import>Recuperar una copia\u2026</button></div></div>\n  <div class=\"card\"><h3>Empezar de cero</h3><p class=\"sub\" style=\"padding:0\">Borra ventas, cierres, clientes y cambios de esta tablet.</p><div><button class=\"ghost\" data-reset style=\"color:#c8102e\">Borrar todo</button></div></div>");
+        }).join(''), "</div>\n  <label class=\"fld\" for=\"s_footer\">Pie del ticket<input id=\"s_footer\" value=\"").concat(esc_1(st.footer), "\"></label></div>\n  <div class=\"card\"><h3>Impresora y caj\u00F3n</h3><div class=\"cols\">\n  ").concat(sel('printMode', 'Impresora', (NATIVE_1 ? [['app', 'Impresora del terminal (app Viceman)']] : []).concat([['rawbt', 'Térmica con la app RawBT'], ['navegador', 'Impresión de Android'], ['ninguna', 'Sin impresora']])), "\n  ").concat(sel('width', 'Ancho del papel', [['48', '80 mm'], ['32', '58 mm']]), "\n  ").concat(sel('ticket', 'Al cobrar', [['preguntar', 'Preguntar si quiere ticket'], ['siempre', 'Imprimir siempre'], ['nunca', 'No imprimir']]), "\n  ").concat(sel('drawer', 'Abrir el cajón', [['efectivo', 'Al cobrar en efectivo'], ['siempre', 'Siempre al cobrar'], ['nunca', 'Sólo con el botón']]), "\n  ").concat(sel('pin', 'Conector del cajón', [['2', 'Normal (pin 2)'], ['5', 'Segundo (pin 5)']]), "\n  ").concat(sel('chars', 'Acentos y €', [['cp858', 'Con acentos (normal)'], ['plain', 'Sin acentos (si salen símbolos raros)']]), "\n  </div><div class=\"acts\" style=\"padding:0\"><button type=\"button\" class=\"ghost\" data-testprint>Probar impresora</button><button type=\"button\" class=\"ghost\" data-testdrawer>Probar caj\u00F3n</button>").concat(NATIVE_1 ? '<button type="button" class="ghost" data-nativediag>Buscar impresora</button>' : '', "</div></div>\n  <div class=\"acts\" style=\"padding:0\"><button class=\"cta\" style=\"max-width:300px\">Guardar ajustes</button></div></form>\n  <div class=\"card\"><h3>Copia de seguridad</h3><p class=\"sub\" style=\"padding:0\">Los datos se guardan en esta tablet. Haz una copia cada semana y gu\u00E1rdala en el correo o en Drive. \u00DAltima copia: <b>").concat(lb, "</b>.</p>\n  <div class=\"acts\" style=\"padding:0\"><button class=\"ghost\" data-export>Descargar copia</button><button class=\"ghost\" data-import>Recuperar una copia\u2026</button></div></div>\n  <div class=\"card\"><h3>Empezar de cero</h3><p class=\"sub\" style=\"padding:0\">Borra ventas, cierres, clientes y cambios de esta tablet.</p><div><button class=\"ghost\" data-reset style=\"color:#c8102e\">Borrar todo</button></div></div>");
         $_1('sf').onsubmit = function (e) { e.preventDefault(); __spreadArray(__spreadArray([], __read(F), false), [['footer'], ['printMode'], ['width'], ['ticket'], ['drawer'], ['pin'], ['chars']], false).forEach(function (_a) {
             var _b = __read(_a, 1), k = _b[0];
             return st[k] = $_1('s_' + k).value.trim();
@@ -545,6 +561,19 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
         return; ['printMode', 'width', 'ticket', 'drawer', 'pin', 'chars'].forEach(function (k) { var el = $_1('s_' + k); if (el)
         S_1.set[k] = el.value; }); save(); }
     function exportBackup() {
+        if (NATIVE_1 && NATIVE_1.saveFile) {
+            var d_1 = new Date(), name = "tpv-viceman-copia-".concat(d_1.getFullYear(), "-").concat(String(d_1.getMonth() + 1).padStart(2, '0'), "-").concat(String(d_1.getDate()).padStart(2, '0'), ".json");
+            var r = String(NATIVE_1.saveFile(name, JSON.stringify(S_1)));
+            if (r.indexOf('ok') !== 0) {
+                toast('No se pudo guardar la copia: ' + r, true);
+                return;
+            }
+            S_1.lastBackup = Date.now();
+            save();
+            renderAjustes();
+            toast('Copia guardada: ' + r.slice(3));
+            return;
+        }
         var blob = new Blob([JSON.stringify(S_1)], { type: 'application/json' });
         var a = document.createElement('a');
         var d = new Date();
@@ -565,10 +594,10 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
         var r = new FileReader();
         r.onload = function () {
             try {
-                var d_1 = JSON.parse(r.result);
-                if (!d_1 || d_1.v !== 2 || !Array.isArray(d_1.sales))
+                var d_2 = JSON.parse(r.result);
+                if (!d_2 || d_2.v !== 2 || !Array.isArray(d_2.sales))
                     throw new Error('no es una copia de este TPV');
-                confirmBox('Recuperar copia', "La copia tiene ".concat(d_1.sales.length, " ventas y ").concat(d_1.products.length, " productos. Se sustituyen los datos actuales."), 'Recuperar', function () { S_1 = d_1; S_1.set = Object.assign(fresh().set, S_1.set); save(); lines_1 = []; renderAll(); toast('Copia recuperada'); });
+                confirmBox('Recuperar copia', "La copia tiene ".concat(d_2.sales.length, " ventas y ").concat(d_2.products.length, " productos. Se sustituyen los datos actuales."), 'Recuperar', function () { S_1 = d_2; S_1.set = Object.assign(fresh().set, S_1.set); save(); lines_1 = []; renderAll(); toast('Copia recuperada'); });
             }
             catch (err) {
                 msg('No se pudo recuperar', esc_1(err.message));
@@ -817,7 +846,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
         }
         if (d.printclo) {
             var c = S_1.closures.find(function (x) { return x.n === +d.printclo; });
-            if (S_1.set.printMode === 'rawbt')
+            if (isRaw())
                 sendRaw(escposClosure(c));
             else if (S_1.set.printMode === 'navegador')
                 browserPrint($_1('sheet').querySelector('.paper').outerHTML);
@@ -866,6 +895,11 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
             openDrawer(true);
             return;
         }
+        if ('nativediag' in d) {
+            if (NATIVE_1)
+                NATIVE_1.openDiag();
+            return;
+        }
         if ('export' in d) {
             exportBackup();
             return;
@@ -885,7 +919,11 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape')
         close(); });
-    loadState().then(function () { cat_1 = S_1.cats[0]; renderAll(); });
+    loadState().then(function () { if (NATIVE_1 && !S_1.set.appSet) {
+        S_1.set.appSet = true;
+        S_1.set.printMode = 'app';
+        save();
+    } cat_1 = S_1.cats[0]; renderAll(); });
     if ('serviceWorker' in navigator && location.protocol === 'https:')
         navigator.serviceWorker.register('sw.js').catch(function () { });
 }
