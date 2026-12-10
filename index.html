@@ -181,28 +181,36 @@ const lineTxt=l=>l.g?`${kg(l.g)} × ${eur(l.price)}/kg`:`${l.q} × ${eur(l.price
 const amtOf=l=>l.g?Math.round(l.price*l.g/1000):l.q*l.price;
 let toastT;function toast(t,err){const el=$('toast');el.textContent=t;el.className='toast on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>el.className='toast',err?5000:2500)}
 
-/* Productos de partida: Carnes como en la caja actual; el resto son ejemplos para revisar en Productos. */
+/* Productos de la carta de precios (Alimentación Viceman S.L.). check:1 = dudoso, revisar en Productos. */
 const SEED=[
-['Carnes','Carrillada',2200,'kg'],['Carnes','Carne con tomate',1400,'kg'],['Carnes','Solomillo al whisky',2200,'kg'],['Carnes','Carne mechá',1800,'kg'],['Carnes','Pollo al ajillo',1600,'kg'],['Carnes','Pollos asados',1250,'ud'],['Carnes','Pollo con patatas',1350,'kg'],['Carnes','Salchichas al vino',1300,'kg'],['Carnes','Pollo a la mostaza',1700,'kg'],['Carnes','Solomillo al roquefort',2200,'kg'],['Carnes','Higadito de pollo',1100,'kg'],['Carnes','Solomillo al Pedro Ximénez',2200,'kg'],['Carnes','Medio pollo',700,'ud'],['Carnes','Muslo de pollo',1250,'kg'],['Carnes','Albóndigas de carne',1550,'kg'],['Carnes','Pechuga empanada',1600,'kg'],['Carnes','Pollo carbonara',1550,'kg'],['Carnes','Roti de pavo',2500,'kg'],
-['Guisos','Lentejas',950,'kg'],['Guisos','Garbanzos con espinacas',1100,'kg'],['Guisos','Puchero',1000,'kg'],
-['Varios','Ensaladilla rusa',1400,'kg'],['Varios','Croquetas caseras',1800,'kg'],['Varios','Salmorejo',800,'kg'],
-['Tortillas','Tortilla de patatas',900,'ud'],['Tortillas','Porción de tortilla',250,'ud'],
-['Pescado','Bacalao con tomate',2400,'kg'],['Pescado','Merluza en salsa',2600,'kg'],
-['Pescaíto','Boquerones fritos',1800,'kg'],['Pescaíto','Adobo',2200,'kg'],
-['Empanadas','Empanada de atún',1200,'ud'],
-['Aliños','Pimientos asados',1400,'kg'],['Aliños','Papas aliñás',900,'kg'],
-['Bebidas','Agua 50 cl',100,'ud',10],['Bebidas','Refresco lata',150,'ud',21],['Bebidas','Cerveza lata',150,'ud',21],
-['Postres','Arroz con leche',250,'ud'],['Postres','Flan casero',250,'ud']];
-const CATS=['Carnes','Guisos','Varios','Tortillas','Pescado','Pescaíto','Empanadas','Aliños','Bebidas','Postres'];
+['Guisos y comidas','Espinacas',1400,'kg'],['Guisos y comidas','Menestra con pollo',1100,'kg'],['Guisos y comidas','Pisto',1200,'kg'],['Guisos y comidas','Macarrones con carne',1100,'kg'],
+['Guisos y comidas','Garbanzos con menudo',1400,'kg'],['Guisos y comidas','Arroz marisco',1590,'kg'],['Guisos y comidas','Arroz con carne',1450,'kg'],['Guisos y comidas','Guiso del día',1200,'kg'],
+['Guisos y comidas','Sangre encebollada',900,'kg'],['Guisos y comidas','Champiñón',1300,'kg'],['Guisos y comidas','Lasaña (porción)',520,'ud'],['Guisos y comidas','Musaca',1500,'kg'],
+['Guisos y comidas','Guisantes',1400,'kg'],['Guisos y comidas','Alcauciles',1500,'kg'],['Guisos y comidas','Patatas guarnición',1200,'kg'],['Guisos y comidas','Calabacín con gambas',1200,'kg'],
+['Guisos y comidas','Arroz guarnición',1300,'kg'],['Guisos y comidas','Migas',2000,'kg'],['Guisos y comidas','Cabrillas',1100,'kg'],
+['Aliños','Huevas aliñadas (unidad)',1500,'ud'],['Aliños','Pulpo aliñado',1400,'kg'],['Aliños','Salpicón especial',1500,'kg'],['Aliños','Salpicón de marisco',1200,'kg'],
+['Aliños','Ensalada de pasta',1200,'kg'],['Aliños','Pimientos asados (tarrina 300 g)',490,'ud'],['Aliños','Papas aliñadas',1100,'kg'],['Aliños','Ensaladilla',1200,'kg'],
+['Aliños','Ensaladilla de pulpo',1200,'kg'],['Aliños','Cóctel de marisco',500,'ud',10,1],['Aliños','Salmorejo (tarrina 300 g)',350,'ud'],['Aliños','Gazpacho (litro)',500,'ud'],
+['Aliños','Huevos rellenos (unidad)',135,'ud'],['Aliños','Papas alioli (tarrina 300 g)',550,'ud'],['Aliños','Remolacha',1000,'kg'],['Aliños','Zanahoria aliñá',1000,'kg'],
+['Aliños','Pastel vegetal',1800,'kg'],['Aliños','Pastel de berenjenas',1600,'kg'],['Aliños','Coliflores aliñadas',1100,'kg'],
+['Tortillas y otros','Tortilla pequeña',600,'ud'],['Tortillas y otros','Tortilla mediana',750,'ud'],['Tortillas y otros','Tortilla grande',950,'ud'],['Tortillas y otros','Ingrediente extra',100,'ud'],
+['Tortillas y otros','Pepito',400,'ud'],['Tortillas y otros','Pepito de verdura',350,'ud'],['Tortillas y otros','Croquetas',1300,'kg',10,1],['Tortillas y otros','Filetes empanados',1100,'kg',10,1],
+['Tortillas y otros','Mini hamburguesas',350,'ud'],['Tortillas y otros','Mini serranitos',350,'ud'],
+['Carnes y platos','Carrillada',2200,'kg'],['Carnes y platos','Carne con tomate',1400,'kg'],['Carnes y platos','Solomillo al whisky',2200,'kg'],['Carnes y platos','Carne mechá',1800,'kg'],
+['Carnes y platos','Pollo al ajillo',1600,'kg'],['Carnes y platos','Pollos asados',1250,'ud',10,1],['Carnes y platos','Pollo con patatas',1350,'kg'],['Carnes y platos','Salchichas al vino',1300,'kg'],
+['Carnes y platos','Pollo a la mostaza',1700,'kg'],['Carnes y platos','Solomillo roquefort',2200,'kg'],['Carnes y platos','Higadito de pollo',1100,'kg'],['Carnes y platos','Solomillo al Pedro Ximénez',2200,'kg'],
+['Carnes y platos','Medio pollo',700,'ud',10,1],['Carnes y platos','Muslo de pollo',1250,'kg'],['Carnes y platos','Albóndigas de carne',1550,'kg'],['Carnes y platos','Pechuga empanada',1500,'kg'],
+['Carnes y platos','Pollo carbonara',1550,'kg'],['Carnes y platos','Cordero',7000,'ud',10,1],['Carnes y platos','Lechón',11000,'ud',10,1],['Carnes y platos','Roti de pavo',2500,'kg']];
+const CATS=['Guisos y comidas','Aliños','Tortillas y otros','Carnes y platos'];
 function fresh(){
-  return {v:1,cats:[...CATS],products:SEED.map((r,i)=>({id:i+1,cat:r[0],name:r[1],price:r[2],unit:r[3],vat:r[4]||10,on:true,check:r[0]!=='Carnes'})),
+  return {v:2,cats:[...CATS],products:SEED.map((r,i)=>({id:i+1,cat:r[0],name:r[1],price:r[2],unit:r[3],vat:r[4]||10,on:true,check:!!r[5]})),
     customers:[],sales:[],parked:[],closures:[],ids:{p:SEED.length,c:0},cnt:{ticket:0,closure:0,inv:{}},fondo:5000,lastBackup:null,
     set:{name:'Alimentación Viceman',owner:'',nif:'',address:'',phone:'',footer:'¡Gracias por su visita!',
       printMode:'rawbt',width:'48',chars:'cp858',ticket:'preguntar',drawer:'efectivo',pin:'2'}};
 }
 const KEY='viceman-tpv-v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||S.v!==1)S=fresh();
+if(!S||S.v!==2)S=fresh();
 S.set=Object.assign(fresh().set,S.set);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar en la tablet: '+e.message,true)}}
 save();
@@ -382,7 +390,7 @@ function closureSheet(c){open(`<h2>Cierre nº ${c.n}</h2><div class="paper"><h3>
 function renderProductos(){
   const rev=S.products.filter(p=>p.check&&p.on).length;
   $('productos').innerHTML=`<div class="hrow"><h2 class="h">Productos</h2><button class="cta" data-editp="0">Nuevo producto</button></div>
-  ${rev?`<p class="sub" style="padding:0;color:var(--red);font-weight:700">${rev} productos de ejemplo marcados «revisar»: comprueba nombre, precio y si van por kilo, o retíralos.</p>`:''}
+  ${rev?`<p class="sub" style="padding:0;color:var(--red);font-weight:700">${rev} productos marcados «revisar»: comprueba si van por kilo o por unidad y su precio.</p>`:''}
   ${S.cats.map(c=>{const ps=S.products.filter(p=>p.cat===c);return `<div><div class="hrow"><h3 class="h3">${esc(c)}</h3><button class="lk" data-rencat="${esc(c)}">Renombrar</button></div><div class="list" style="margin-top:8px">${ps.map(p=>`<button class="it" data-editp="${p.id}"><span class="tag">${p.unit==='kg'?'por kg':'unidad'}</span><span><b class="${p.on?'':'off'}">${esc(p.name)}</b><br><small>IVA ${p.vat} %${p.on?'':' · retirado'}${p.check&&p.on?' · <b style="color:var(--red)">revisar</b>':''}</small></span><span class="t num">${eur(p.price)}${p.unit==='kg'?'/kg':''}</span></button>`).join('')||'<p class="empty">Sin productos</p>'}</div></div>`}).join('')}`;
 }
 function prodSheet(id){
@@ -448,7 +456,7 @@ function exportBackup(){
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   S.lastBackup=Date.now();save();renderAjustes();toast('Copia descargada en la carpeta Descargas');
 }
-$('importfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||d.v!==1||!Array.isArray(d.sales))throw new Error('no es una copia de este TPV');
+$('importfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||d.v!==2||!Array.isArray(d.sales))throw new Error('no es una copia de este TPV');
   confirmBox('Recuperar copia',`La copia tiene ${d.sales.length} ventas y ${d.products.length} productos. Se sustituyen los datos actuales.`,'Recuperar',()=>{S=d;S.set=Object.assign(fresh().set,S.set);save();lines=[];renderAll();toast('Copia recuperada')})}catch(err){msg('No se pudo recuperar',esc(err.message))}};r.readAsText(f);e.target.value=''};
 
 function renderAll(){renderTabs();renderCats();renderGrid();renderTicket();renderVentas();renderCaja();renderProductos();renderClientes();renderAjustes()}
