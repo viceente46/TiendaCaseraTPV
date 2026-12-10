@@ -159,11 +159,11 @@ function drawPay(){
   open(`<h2>Cobrar</h2><div class="disp"><span class="lb">Total</span><span class="g num">${eur(t)}</span></div>
   <div class="pay"><button data-pm="efectivo" aria-pressed="${pm==='efectivo'}">Efectivo</button><button data-pm="tarjeta" aria-pressed="${pm==='tarjeta'}">Tarjeta</button></div>
   ${pm==='efectivo'?`<div class="quick"><button data-gv="${cin(t)}">Justo</button>${notes.map(x=>`<button data-gv="${x/100}">${x/100} €</button>`).join('')}</div>
-  <div class="disp"><span><span class="lb">Me da</span><span class="e num">${given?eur(gv):'—'}</span></span><span style="text-align:right"><span class="lb">Cambio</span><span class="e num" style="color:var(--ol)">${given&&gv>=t?eur(gv-t):'—'}</span></span></div>
+  <div class="disp"><span><span class="lb">Me da</span><span class="e num">${given?eur(gv):'—'}</span></span><span style="text-align:right"><span class="lb">Cambio</span><span class="e num" style="color:#4f6b1f">${given&&gv>=t?eur(gv-t):'—'}</span></span></div>
   <div class="pad">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k=>`<button data-gk="${k}" aria-label="${k==='⌫'?'Borrar':k}">${k}</button>`).join('')}</div>`
   :`<p class="sub">Teclea ${eur(t)} en el datáfono y que el cliente pase la tarjeta. Cuando esté aprobado, pulsa Cobrar.</p>`}
   ${ask?`<div class="tog"><span>Imprimir ticket</span><button class="sw" role="switch" aria-checked="${printT}" data-tog aria-label="Imprimir ticket"></button></div>`:''}
-  <div class="tog"><span>Factura a cliente${inv?`<br><small style="font-weight:400;color:var(--mut)">${cu?esc(cu.name)+' · '+esc(cu.nif):'Elige un cliente'}</small>`:''}</span><span style="display:flex;gap:8px;align-items:center">${inv?'<button class="lk" data-pickc>Elegir</button>':''}<button class="sw" role="switch" aria-checked="${inv}" data-inv aria-label="Factura a cliente"></button></span></div>
+  <div class="tog"><span>Factura a cliente${inv?`<br><small style="font-weight:400;color:#6d655d">${cu?esc(cu.name)+' · '+esc(cu.nif):'Elige un cliente'}</small>`:''}</span><span style="display:flex;gap:8px;align-items:center">${inv?'<button class="lk" data-pickc>Elegir</button>':''}<button class="sw" role="switch" aria-checked="${inv}" data-inv aria-label="Factura a cliente"></button></span></div>
   <div class="acts"><button class="ghost" data-close>Volver</button><button class="cta" data-pay ${(pm==='efectivo'&&given&&gv<t)||(inv&&!cu)?'disabled':''}>Cobrar ${eur(t)}</button></div>`);
 }
 function pickCustomer(after){
@@ -181,7 +181,7 @@ function paper(s){
   ${Object.entries(bk).map(([r,v])=>`<div class="r sm"><span>Base ${r} % · IVA ${eur(v.v)}</span><span class="num">${eur(v.b)}</span></div>`).join('')}
   <div class="r T"><span>TOTAL</span><span class="num">${eur(s.total)}</span></div>
   <div class="r"><span>${s.pm==='efectivo'?'Efectivo':'Tarjeta'}</span><span class="num">${s.given?eur(s.given):''}</span></div>${s.given?`<div class="r"><span>Cambio</span><span class="num">${eur(s.given-s.total)}</span></div>`:''}
-  ${s.status==='anulada'?`<hr><div class="c" style="color:var(--red);font-weight:700">ANULADO · ${esc(s.void)}</div>`:''}
+  ${s.status==='anulada'?`<hr><div class="c" style="color:#c8102e;font-weight:700">ANULADO · ${esc(s.void)}</div>`:''}
   <hr><div class="c">${esc(st.footer).replace(/\n/g,'<br>')}<br>Ticket de prueba · sin validez fiscal</div></div>`;
 }
 function doPay(){
@@ -192,7 +192,7 @@ function doPay(){
   const kick=S.set.drawer==='siempre'||(S.set.drawer==='efectivo'&&pm==='efectivo');
   const wantPrint=s.invoice||S.set.ticket==='siempre'||(S.set.ticket==='preguntar'&&printT);
   if(wantPrint)printSale(s,{kick});else if(kick)openDrawer(false);
-  open(`<h2>Cobrado ${eur(t)}</h2>${s.given?`<div class="disp"><span class="lb">Cambio</span><span class="g num" style="color:var(--ol)">${eur(s.given-t)}</span></div>`:''}${wantPrint?paper(s):'<p class="sub">Sin ticket.</p>'}<div class="acts">${wantPrint?'':`<button class="ghost" data-reprint="${s.n}">Imprimir ticket</button>`}<button class="cta" data-close>Siguiente cliente</button></div>`);
+  open(`<h2>Cobrado ${eur(t)}</h2>${s.given?`<div class="disp"><span class="lb">Cambio</span><span class="g num" style="color:#4f6b1f">${eur(s.given-t)}</span></div>`:''}${wantPrint?paper(s):'<p class="sub">Sin ticket.</p>'}<div class="acts">${wantPrint?'':`<button class="ghost" data-reprint="${s.n}">Imprimir ticket</button>`}<button class="cta" data-close>Siguiente cliente</button></div>`);
 }
 
 function renderVentas(){
@@ -202,7 +202,7 @@ function renderVentas(){
 }
 function saleSheet(n){
   const s=S.sales.find(x=>x.n===n);const canVoid=s.status==='ok'&&s.closure===null&&!s.invoice,canInv=s.status==='ok'&&!s.invoice;
-  open(`<h2>${s.invoice?esc(s.invoice.num):'Ticket '+s.n}</h2>${paper(s)}<div class="acts"><button class="ghost" data-reprint="${n}">Imprimir</button>${canInv?`<button class="ghost" data-invlater="${n}">Factura</button>`:''}${canVoid?`<button class="ghost" data-void="${n}" style="color:var(--red)">Anular</button>`:''}<button class="cta" data-close>Cerrar</button></div>`);
+  open(`<h2>${s.invoice?esc(s.invoice.num):'Ticket '+s.n}</h2>${paper(s)}<div class="acts"><button class="ghost" data-reprint="${n}">Imprimir</button>${canInv?`<button class="ghost" data-invlater="${n}">Factura</button>`:''}${canVoid?`<button class="ghost" data-void="${n}" style="color:#c8102e">Anular</button>`:''}<button class="cta" data-close>Cerrar</button></div>`);
 }
 function summary(ss){
   const ok=ss.filter(s=>s.status==='ok'),sum=m=>ok.filter(s=>s.pm===m).reduce((a,s)=>a+s.total,0);
@@ -221,7 +221,7 @@ function renderCaja(){
   <div><h3 class="h3" style="margin-top:0">Más vendido</h3><div class="rank">${m.top.map(t=>`<div class="rk"><span>${esc(t.n)}</span><span class="num">${eur(t.t)}</span><i style="width:${Math.max(4,t.t/max*100)}%"></i></div>`).join('')||'<p class="empty">Sin ventas</p>'}</div>
   <h3 class="h3">IVA</h3><div class="rank">${Object.entries(m.bk).map(([r,v])=>`<div class="rk"><span>IVA ${r} % · base ${eur(v.b)}</span><span class="num">${eur(v.v)}</span></div>`).join('')||'<p class="empty">Sin ventas</p>'}</div></div></div>
   <h3 class="h3">Cierres anteriores</h3>${S.closures.length?`<div class="list">${S.closures.slice(-30).reverse().map(c=>`<button class="it" data-clo="${c.n}"><span class="t">Nº ${c.n}</span><span><b class="num">${dt(c.at)} ${hm(c.at)}</b><br><small>${c.count} tickets · descuadre <span class="num">${eur(c.dif)}</span></small></span><span class="t num">${eur(c.ef+c.tj)}</span></button>`).join('')}</div>`:'<p class="empty">Todavía no hay cierres.</p>'}`;
-  const upd=()=>{const exp=S.fondo+m.ef,c=$('cnt').value.trim();let h=`En el cajón debería haber <span class="num">${eur(exp)}</span><br><small style="color:var(--mut);font-weight:500">fondo ${eur(S.fondo)} + efectivo ${eur(m.ef)}</small>`;if(c){const d=cents(c)-exp;h+=`<br>Descuadre: <span class="num" style="color:${d===0?'var(--ol)':'var(--red)'}">${d>0?'+':''}${eur(d)}</span>`}$('dif').innerHTML=h};
+  const upd=()=>{const exp=S.fondo+m.ef,c=$('cnt').value.trim();let h=`En el cajón debería haber <span class="num">${eur(exp)}</span><br><small style="color:#6d655d;font-weight:500">fondo ${eur(S.fondo)} + efectivo ${eur(m.ef)}</small>`;if(c){const d=cents(c)-exp;h+=`<br>Descuadre: <span class="num" style="color:${d===0?'#4f6b1f':'#c8102e'}">${d>0?'+':''}${eur(d)}</span>`}$('dif').innerHTML=h};
   $('fon').oninput=e=>{S.fondo=cents(e.target.value);save();upd()};$('cnt').oninput=upd;upd();
 }
 function closureSheet(c){open(`<h2>Cierre nº ${c.n}</h2><div class="paper"><h3>${esc(S.set.name)}</h3><div class="c num">Cierre de caja · ${dt(c.at)} ${hm(c.at)}</div><hr>
@@ -232,8 +232,8 @@ function closureSheet(c){open(`<h2>Cierre nº ${c.n}</h2><div class="paper"><h3>
 function renderProductos(){
   const rev=S.products.filter(p=>p.check&&p.on).length;
   $('productos').innerHTML=`<div class="hrow"><h2 class="h">Productos</h2><button class="cta" data-editp="0">Nuevo producto</button></div>
-  ${rev?`<p class="sub" style="padding:0;color:var(--red);font-weight:700">${rev} productos marcados «revisar»: comprueba si van por kilo o por unidad y su precio.</p>`:''}
-  ${S.cats.map(c=>{const ps=S.products.filter(p=>p.cat===c);return `<div><div class="hrow"><h3 class="h3">${esc(c)}</h3><button class="lk" data-rencat="${esc(c)}">Renombrar</button></div><div class="list" style="margin-top:8px">${ps.map(p=>`<button class="it" data-editp="${p.id}"><span class="tag">${p.unit==='kg'?'por kg':'unidad'}</span><span><b class="${p.on?'':'off'}">${esc(p.name)}</b><br><small>IVA ${p.vat} %${p.on?'':' · retirado'}${p.check&&p.on?' · <b style="color:var(--red)">revisar</b>':''}</small></span><span class="t num">${eur(p.price)}${p.unit==='kg'?'/kg':''}</span></button>`).join('')||'<p class="empty">Sin productos</p>'}</div></div>`}).join('')}`;
+  ${rev?`<p class="sub" style="padding:0;color:#c8102e;font-weight:700">${rev} productos marcados «revisar»: comprueba si van por kilo o por unidad y su precio.</p>`:''}
+  ${S.cats.map(c=>{const ps=S.products.filter(p=>p.cat===c);return `<div><div class="hrow"><h3 class="h3">${esc(c)}</h3><button class="lk" data-rencat="${esc(c)}">Renombrar</button></div><div class="list" style="margin-top:8px">${ps.map(p=>`<button class="it" data-editp="${p.id}"><span class="tag">${p.unit==='kg'?'por kg':'unidad'}</span><span><b class="${p.on?'':'off'}">${esc(p.name)}</b><br><small>IVA ${p.vat} %${p.on?'':' · retirado'}${p.check&&p.on?' · <b style="color:#c8102e">revisar</b>':''}</small></span><span class="t num">${eur(p.price)}${p.unit==='kg'?'/kg':''}</span></button>`).join('')||'<p class="empty">Sin productos</p>'}</div></div>`}).join('')}`;
 }
 function prodSheet(id){
   const p=S.products.find(x=>x.id===id)||{name:'',cat:cat,price:0,unit:'kg',vat:10,on:true};
@@ -288,7 +288,7 @@ function renderAjustes(){
   <div class="acts" style="padding:0"><button class="cta" style="max-width:300px">Guardar ajustes</button></div></form>
   <div class="card"><h3>Copia de seguridad</h3><p class="sub" style="padding:0">Los datos se guardan en esta tablet. Haz una copia cada semana y guárdala en el correo o en Drive. Última copia: <b>${lb}</b>.</p>
   <div class="acts" style="padding:0"><button class="ghost" data-export>Descargar copia</button><button class="ghost" data-import>Recuperar una copia…</button></div></div>
-  <div class="card"><h3>Empezar de cero</h3><p class="sub" style="padding:0">Borra ventas, cierres, clientes y cambios de esta tablet.</p><div><button class="ghost" data-reset style="color:var(--red)">Borrar todo</button></div></div>`;
+  <div class="card"><h3>Empezar de cero</h3><p class="sub" style="padding:0">Borra ventas, cierres, clientes y cambios de esta tablet.</p><div><button class="ghost" data-reset style="color:#c8102e">Borrar todo</button></div></div>`;
   $('sf').onsubmit=e=>{e.preventDefault();[...F,['footer'],['printMode'],['width'],['ticket'],['drawer'],['pin'],['chars']].forEach(([k])=>st[k]=$('s_'+k).value.trim());save();msg('Ajustes guardados','Saldrán en los próximos tickets.')};
 }
 function saveFormSettings(){const f=$('sf');if(!f)return;['printMode','width','ticket','drawer','pin','chars'].forEach(k=>{const el=$('s_'+k);if(el)S.set[k]=el.value});save()}

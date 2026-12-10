@@ -1,6 +1,6 @@
 // Guarda la aplicación en la tablet para que funcione sin internet.
 // Al publicar una versión nueva, cambia VERSION para que la tablet la descargue.
-const VERSION = 'tpv-viceman-5';
+const VERSION = 'tpv-viceman-6';
 const FILES = ['./', './index.html', './polyfills.js', './escpos.js', './app.js', './manifest.webmanifest', './logo-header.png', './logo-ticket.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
